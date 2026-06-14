@@ -28,6 +28,9 @@ class CheckBlogStatus
             abort(404, 'Blog not found or inactive.');
         }
 
+        // Switch connection to tenant database
+        \App\Services\TenantManager::switchToTenant($blog);
+
         // Store the active blog in the container for easy access anywhere
         app()->instance('current_blog', $blog);
 
