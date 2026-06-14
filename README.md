@@ -1,58 +1,74 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# AstroBlog
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Plataforma de Blogs Personales con Multi-Inquilino (Estilo Blogspot)**
 
-## About Laravel
+Creamos una plataforma para que cualquiera pueda registrarse y tener su propio blog al instante. Nos basamos en la arquitectura multi-inquilino (multi-tenant) usando una sola base de código pero con bases de datos independientes para cada blog. Así, cada espacio funciona como un sitio web propio con su subdominio y diseño personalizado.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Cómo lo resolvimos
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Para armar el sistema tipo Blogger y que no se mezclen las cosas de los usuarios, programamos esto:
+1. Una base de datos para cada uno: Cada blog que se registra crea su propia base de datos física (`astroblog_tenant_<id>`). Las publicaciones y categorías de un blog se quedan ahí, totalmente aisladas de los demás.
+2. Subdominios dinámicos: El sistema detecta qué blog cargar leyendo el subdominio desde donde entras (`{subdomain}.localhost`).
+3. Diseño personalizado al instante: Los colores, la bio, la foto y las fuentes que elige el blogger se aplican usando variables CSS en tiempo real cuando alguien entra a leer.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Qué funciones tiene
 
-## Learning Laravel
+### Panel del Súper Administrador (Ruta `/admin`)
+* Dashboard central para ver el estado de la plataforma.
+* Métricas en tiempo real: blogs creados, usuarios activos y el total de posts en toda la plataforma (recorriendo dinámicamente las bases de datos de cada inquilino).
+* Moderación para suspender blogs o borrarlos definitivamente (lo cual también borra su base de datos física).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Panel del Blogger (Dashboard)
+* CRUD de posts: Crear, editar, categorizar y borrar publicaciones.
+* Portadas con AWS S3: Si configuras las llaves de AWS en el archivo `.env`, las fotos se suben directamente a S3. Si no, se guardan en la carpeta pública local de forma automática.
+* Personalización de diseño:
+  * Cambiar el nombre del blog y la biografía del autor.
+  * Subir logo y foto de perfil.
+  * Cambiar los colores de fondo, de texto, el color principal y el de los enlaces.
+  * Cambiar la fuente (Inter, Roboto u Outfit).
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Vista Pública del Lector
+* Carga el blog correcto usando el subdominio de la URL (por ejemplo, `juan.localhost:8000`).
+* Aplica las fuentes y la paleta de colores del autor automáticamente.
+* Protege la información para que un usuario solo pueda ver los datos de su propia base de datos.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Cómo levantar el proyecto
 
-## Agentic Development
+Usamos Docker para que no tengas que configurar bases de datos ni dependencias locales.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+1. Copia el archivo de configuración:
+   ```bash
+   cp .env.example .env
+   ```
 
-```bash
-composer require laravel/boost --dev
+2. Configura AWS S3 (Opcional):
+   Rellena estos campos en el `.env` si quieres probar la subida a S3. Si los dejas vacíos, las fotos se guardarán localmente de forma automática:
+   ```env
+   AWS_ACCESS_KEY_ID=tu_access_key
+   AWS_SECRET_ACCESS_KEY=tu_secret_key
+   AWS_DEFAULT_REGION=us-east-1
+   ```
 
-php artisan boost:install
-```
+3. Levanta los contenedores:
+   ```bash
+   docker compose up -d --build
+   ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+4. Instala las dependencias y compila el frontend:
+   ```bash
+   docker compose exec web composer install
+   docker compose exec web npm install
+   docker compose exec web npm run build
+   ```
 
-## Contributing
+5. Genera la llave de la app y corre las migraciones iniciales:
+   ```bash
+   docker compose exec web php artisan key:generate
+   docker compose exec web php artisan migrate --seed
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Cómo entrar a los blogs
 
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Para probarlo localmente:
+* La página principal está en `http://localhost:8000`.
+* Los blogs que crees se abren con su subdominio, por ejemplo: `http://<subdominio>.localhost:8000`.
