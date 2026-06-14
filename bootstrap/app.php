@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'check.blog.status' => \App\Http\Middleware\CheckBlogStatus::class,
+            'switch.tenant' => \App\Http\Middleware\SwitchTenantConnection::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
