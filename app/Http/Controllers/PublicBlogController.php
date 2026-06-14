@@ -18,7 +18,7 @@ class PublicBlogController extends Controller
         return view('public.index', compact('blog', 'settings', 'posts'));
     }
 
-    public function show($slug)
+    public function show($subdomain, $slug)
     {
         $blog = app('current_blog');
         $settings = $blog->settings;
