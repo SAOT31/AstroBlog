@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Blog extends Model
 {
+    protected $connection = 'mysql';
     protected $fillable = ['user_id', 'name', 'subdomain', 'is_active'];
 
     public function user()
