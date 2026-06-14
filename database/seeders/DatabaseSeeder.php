@@ -15,11 +15,20 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
+        // Súper Administrador
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'Admin Central',
+            'email' => 'admin@example.com',
+            'role' => 'super_admin',
+            'password' => bcrypt('password'),
+        ]);
+
+        // Blogger de prueba
+        User::factory()->create([
+            'name' => 'Blogger Prueba',
+            'email' => 'blogger@example.com',
+            'role' => 'blogger',
+            'password' => bcrypt('password'),
         ]);
     }
 }
