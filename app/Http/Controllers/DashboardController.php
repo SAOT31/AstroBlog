@@ -12,6 +12,11 @@ class DashboardController extends Controller
     public function index()
     {
         $user = Auth::user();
+
+        if ($user->role === 'super_admin') {
+            return redirect()->route('admin.dashboard');
+        }
+
         $blog = $user->blogs()->first();
 
         if (!$blog) {
@@ -35,13 +40,19 @@ class DashboardController extends Controller
             'is_active' => true,
         ]);
 
+        // Create tenant database and run migrations
+        \App\Services\TenantManager::createTenantDatabase($blog);
+
         BlogSetting::create([
             'blog_id' => $blog->id,
             'primary_color' => '#3b82f6',
+            'bg_color' => '#ffffff',
+            'text_color' => '#1f2937',
+            'accent_color' => '#2563eb',
             'font_family' => 'Inter',
-            'author_bio' => '¡Hola! Bienvenido a mi nuevo blog.',
+            'author_bio' => 'Hello! Welcome to my new blog.',
         ]);
 
-        return redirect()->route('dashboard')->with('success', 'Blog creado exitosamente.');
+        return redirect()->route('dashboard')->with('success', 'Blog created successfully.');
     }
 }
